@@ -1,4 +1,4 @@
-/* Música y efectos generados con Web Audio: no hay archivos de sonido.
+/* Música y efectos generados con Web Audio; solo la risa es un archivo (jojo.mp3).
    Los navegadores no dejan sonar nada hasta que la persona toca la página. */
 const Sonido = (() => {
   'use strict';
@@ -49,6 +49,7 @@ const Sonido = (() => {
     musica.connect(maestro);
     efectos.connect(maestro);
     maestro.connect(limite).connect(ctx.destination);
+    cargarRisa();
     ruido = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const datos = ruido.getChannelData(0);
     for (let i = 0; i < datos.length; i++) datos[i] = Math.random() * 2 - 1;
@@ -127,28 +128,36 @@ const Sonido = (() => {
     if (!escena) { escena = ctx.createGain(); escena.connect(efectos); }
     return escena;
   };
-  function jojojo(t, salida = efectos) {
-    // Voz gruesa: diente de sierra filtrado con la resonancia de una "o".
-    [118, 108, 94].forEach((f, i) => {
-      const inicio = t + 0.04 + i * 0.27, dura = i === 2 ? 0.42 : 0.22;
-      soplo(inicio - 0.03, 700, { dura: 0.09, volumen: 0.25, salida });
-      const o = ctx.createOscillator();
-      o.type = 'sawtooth';
-      o.frequency.setValueAtTime(f * 1.12, inicio);
-      o.frequency.exponentialRampToValueAtTime(f * 0.86, inicio + dura);
-      const env = envolvente(inicio, 1, dura, salida, 0.03);
-      [[430, 1.1], [820, 0.6], [2500, 0.08]].forEach(([formante, volumen]) => {
-        const filtro = ctx.createBiquadFilter();
-        filtro.type = 'bandpass';
-        filtro.frequency.value = formante;
-        filtro.Q.value = 6;
-        const g = ctx.createGain();
-        g.gain.value = volumen * 1.6;
-        o.connect(filtro).connect(g).connect(env);
-      });
-      o.start(inicio);
-      o.stop(inicio + dura + 0.02);
-    });
+  /* La risa es una grabación (jojo.mp3); el resto se genera acá. */
+  const ARCHIVO_RISA = 'jojo.mp3';
+  const descarga = fetch(ARCHIVO_RISA).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
+  let risa, risaSonando;
+  function cargarRisa() {
+    risa ??= descarga.then((datos) => datos && ctx.decodeAudioData(datos)).then((audio) => {
+      if (!audio) return null;
+      // Saltea el silencio del comienzo para que suene justo al tocar.
+      const muestras = audio.getChannelData(0);
+      const primera = muestras.findIndex((v) => Math.abs(v) > 0.02);
+      return { audio, desde: Math.max(0, primera / audio.sampleRate - 0.02) };
+    }).catch(() => null);
+    return risa;
+  }
+  async function jojojo(t, salida = efectos) {
+    const lista = await cargarRisa();
+    if (!activo) return;
+    risaSonando?.stop();
+    risaSonando = null;
+    if (!lista) { // al abrir index.html con doble clic, fetch no puede leer archivos
+      new Audio(ARCHIVO_RISA).play().catch(() => {});
+      return;
+    }
+    const s = ctx.createBufferSource();
+    const g = ctx.createGain();
+    g.gain.value = 1.5;
+    s.buffer = lista.audio;
+    s.connect(g).connect(salida);
+    s.start(Math.max(t, ctx.currentTime), lista.desde);
+    risaSonando = s;
   }
 
   const recetas = {
@@ -181,11 +190,11 @@ const Sonido = (() => {
     salto: (t) => {
       tono(t, 260, { hasta: 1050, dura: 0.38, volumen: 0.4, salida: enEscena() });
       tono(t + 0.62, 300, { hasta: 150, dura: 0.14, volumen: 0.6, salida: enEscena() });
+      jojojo(t + 0.45, enEscena()); // termina justo cuando el trineo se pierde de vista
     },
     vuelo: (t) => {
       soplo(t + 0.5, 350, { hasta: 2800, dura: 1.2, volumen: 0.4, ataque: 0.6, salida: enEscena() });
       ['C6', 'E6', 'G6', 'C7', 'E7', 'G7'].forEach((n, i) => campanita(t + 0.7 + i * 0.11, frecuencia(n), 0.16, enEscena()));
-      jojojo(t + 0.15, enEscena());
     },
   };
 

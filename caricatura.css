@@ -127,7 +127,7 @@
 .papa [data-cara=duda] .ceja.d { transform: translateY(-15px) rotate(12deg); }
 .papa [data-cara=duda] .ceja.i { transform: translateY(5px) rotate(8deg); }
 .papa [data-cara=susto] .ceja { transform: translateY(-15px); }
-.papa.rie svg { animation: reir .16s linear 6 alternate; }
+.papa.rie svg { animation: reir .16s linear 12 alternate; }
 @keyframes reir { from { transform: translateY(0) rotate(-1.2deg); } to { transform: translateY(-9px) rotate(1.2deg); } }
 
 .globo {
