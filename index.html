@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Carta a Papá Noel</title>
+  <meta name="description" content="Escribile tu carta a Papá Noel, guardala y editala cuando quieras.">
+  <meta name="theme-color" content="#b3122a">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎅</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Grandstander:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="nieve" aria-hidden="true"></canvas>
+
+  <div id="pagina">
+    <header>
+      <h1 class="solo-lector">Querido Papá Noel</h1>
+      <canvas id="tejido" aria-hidden="true"></canvas>
+    </header>
+
+    <main>
+      <form id="carta" class="papel" novalidate>
+        <div class="hoja">
+          <p id="aviso-edicion" class="aviso-edicion" hidden>Estás editando una carta guardada.</p>
+
+          <p class="renglon">
+            <label for="nombre">Me llamo</label>
+            <input id="nombre" name="nombre" maxlength="40" autocomplete="given-name" placeholder="tu nombre" aria-describedby="error-nombre">
+            <span class="junto"><label for="edad">y tengo</label>
+            <input id="edad" name="edad" type="number" min="1" max="120" inputmode="numeric" placeholder="8" aria-describedby="error-edad"> años.</span>
+          </p>
+          <p class="error" id="error-nombre" role="alert"></p>
+          <p class="error" id="error-edad" role="alert"></p>
+
+          <fieldset>
+            <legend>Este año me porté</legend>
+            <div class="opciones">
+              <label><input type="radio" name="conducta" value="Muy bien" checked><span>😇 Muy bien</span></label>
+              <label><input type="radio" name="conducta" value="Más o menos"><span>😅 Más o menos</span></label>
+              <label><input type="radio" name="conducta" value="Hice travesuras"><span>😈 Hice travesuras</span></label>
+            </div>
+          </fieldset>
+
+          <div class="campo">
+            <label for="mensaje">Quiero contarte que</label>
+            <textarea id="mensaje" name="mensaje" rows="5" maxlength="1500" placeholder="este año aprendí a andar en bici…" aria-describedby="error-mensaje"></textarea>
+            <p class="error" id="error-mensaje" role="alert"></p>
+          </div>
+
+          <div class="campo">
+            <label for="regalo">Para Navidad me gustaría</label>
+            <ul id="regalos" class="regalos" aria-label="Regalos pedidos"></ul>
+            <div class="agregar">
+              <input id="regalo" maxlength="80" placeholder="un regalo" enterkeyhint="done" aria-describedby="error-regalo">
+              <button type="button" id="agregar" class="boton suave">Agregar</button>
+            </div>
+            <p class="error" id="error-regalo" role="alert"></p>
+          </div>
+
+          <div class="acciones">
+            <button type="submit" id="enviar" class="boton principal">Enviar carta</button>
+            <button type="button" id="cancelar" class="boton suave" hidden>Cancelar</button>
+          </div>
+          <p class="error" id="error-general" role="alert"></p>
+        </div>
+      </form>
+
+      <section id="guardadas" aria-labelledby="titulo-guardadas">
+        <h2 id="titulo-guardadas" tabindex="-1">Tus cartas</h2>
+        <p id="vacio" class="vacio">Todavía no enviaste ninguna. Cuando mandes la primera, va a quedar colgada acá.</p>
+        <ul id="lista" class="lista"></ul>
+      </section>
+    </main>
+  </div>
+
+  <!-- Escena de salida: la carta viaja al Polo Norte -->
+  <div id="escena" role="dialog" aria-modal="true" aria-label="Enviando tu carta" hidden>
+    <canvas id="noche" aria-hidden="true"></canvas>
+    <p id="mensaje-escena" role="status"></p>
+    <div id="sobre" aria-hidden="true">
+      <div class="sobre-fondo"></div>
+      <div class="sobre-carta"><i></i><i></i><i></i><i></i></div>
+      <div class="sobre-frente"></div>
+      <div class="sobre-solapa"></div>
+      <div class="sobre-sello">★</div>
+    </div>
+    <canvas id="trineo" aria-hidden="true"></canvas>
+    <button type="button" id="saltar" class="boton suave">Saltar animación</button>
+  </div>
+
+  <div id="anuncio" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>

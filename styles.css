@@ -1,0 +1,248 @@
+:root {
+  --rojo: #b3122a;
+  --rojo-hondo: #7c0a1b;
+  --pino: #0f5a3c;
+  --noche: #07301f;
+  --lana: #f7fafc;
+  --oro: #f2b632;
+  --tinta: #1d2f4f;
+  --ui: "Grandstander", "Trebuchet MS", sans-serif;
+  --mano: "Gochi Hand", "Segoe Print", "Comic Sans MS", cursive;
+  --rayas: repeating-linear-gradient(-45deg, var(--rojo) 0 14px, #fff 14px 28px, var(--pino) 28px 42px, #fff 42px 56px);
+  --salida: cubic-bezier(.2, .8, .2, 1);
+}
+
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body {
+  /* app.js agrega el punto de lana como textura */
+  background-color: var(--rojo);
+  color: var(--lana);
+  font: 500 1.0625rem/1.5 var(--ui);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+button, input, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--oro); outline-offset: 3px; }
+
+.solo-lector {
+  position: absolute; width: 1px; height: 1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
+#nieve { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+#nieve.en-escena { z-index: 21; }
+#tejido { display: block; }
+main { position: relative; z-index: 2; }
+
+/* ---------- La carta ---------- */
+.papel {
+  width: min(680px, calc(100% - 32px));
+  margin: var(--solape, 0) auto 0;
+  padding: 14px;
+  background: var(--rayas);
+  border-radius: 6px;
+  box-shadow: 0 3px 0 var(--rojo-hondo), 0 24px 50px rgb(60 0 10 / .5);
+  transform-origin: 50% 0;
+  color: var(--tinta);
+}
+.hoja {
+  display: grid; gap: 22px;
+  padding: clamp(20px, 5vw, 44px);
+  background: #fff;
+  border-radius: 2px;
+}
+.hoja > * { min-width: 0; }
+.aviso-edicion { padding: 10px 14px; background: #fdeebf; border-radius: 8px; font-weight: 700; }
+.renglon, legend, .campo > label { font-size: 1.25rem; font-weight: 700; }
+.renglon { line-height: 2.2; }
+.junto { white-space: nowrap; }
+.papel input:not([type=radio]), .papel textarea {
+  font-family: var(--mano);
+  font-size: 1.6rem;
+  color: #a50f26;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px dashed #8b9cb8;
+  border-radius: 0;
+  padding: 0 6px;
+}
+.papel input::placeholder, .papel textarea::placeholder { color: #6d7a90; opacity: 1; }
+.papel [aria-invalid=true] { border-bottom: 3px solid var(--rojo) !important; }
+#nombre { width: min(240px, 100%); }
+#edad { width: 70px; text-align: center; appearance: textfield; }
+#edad::-webkit-inner-spin-button { display: none; }
+
+fieldset { border: 0; padding: 0; }
+.opciones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.opciones label { position: relative; cursor: pointer; }
+.opciones input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.opciones span {
+  display: block; padding: 10px 16px 8px;
+  border: 2px solid #c3cddd; border-radius: 99px;
+  font-weight: 700;
+  transition: background-color .15s, border-color .15s, color .15s;
+}
+.opciones label:hover span { border-color: var(--pino); }
+.opciones input:checked + span { background: var(--pino); border-color: var(--pino); color: #fff; }
+.opciones input:focus-visible + span { outline: 3px solid var(--oro); outline-offset: 3px; }
+
+.papel textarea {
+  display: block; width: 100%; margin-top: 6px;
+  resize: vertical; min-height: 200px;
+  border: 0; line-height: 40px;
+  background: repeating-linear-gradient(#fff0 0 38px, #b9c8de 38px 40px) local;
+}
+.regalos { list-style: none; padding: 0; }
+.regalos li {
+  display: flex; align-items: center; gap: 10px;
+  font: 1.6rem/1.3 var(--mano); color: #a50f26;
+}
+.regalos li span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.regalos li::before { content: "🎁"; font-size: 1.2rem; }
+.regalos button {
+  width: 44px; height: 44px; flex: none;
+  border: 0; border-radius: 50%; background: none;
+  font: 700 1.5rem/1 var(--ui); color: #56657e; cursor: pointer;
+}
+.regalos button:hover { background: #fbe3e6; color: var(--rojo); }
+.agregar { display: flex; gap: 12px; margin-top: 8px; align-items: end; }
+.agregar input { flex: 1; min-width: 0; min-height: 44px; }
+
+.boton {
+  min-height: 46px; padding: 10px 20px 7px;
+  border: 0; border-radius: 12px;
+  font-weight: 700; cursor: pointer;
+  transition: transform .14s var(--salida), box-shadow .14s var(--salida), background-color .15s;
+}
+.boton.principal {
+  font-size: 1.35rem; font-weight: 800; padding: 14px 32px 10px;
+  background: var(--pino); color: #fff;
+  box-shadow: 0 5px 0 var(--noche);
+}
+.boton.principal:hover { background: #137049; }
+.boton.principal:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--noche); }
+.boton.suave { background: #e4ebf5; color: var(--tinta); }
+.boton.suave:hover { background: #d2dded; }
+.boton.suave:active, .boton.peligro:active { transform: scale(.97); }
+.boton.peligro { background: var(--rojo); color: #fff; }
+.boton.peligro:hover { background: #930d21; }
+.acciones { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.error { color: var(--rojo); font-weight: 700; }
+.error:empty { display: none; }
+
+/* ---------- Cartas colgadas ---------- */
+#guardadas {
+  width: min(1120px, calc(100% - 32px));
+  margin: 0 auto; padding: 72px 0 90px;
+}
+#guardadas h2 {
+  font-size: clamp(2.2rem, 6vw, 3.4rem); font-weight: 800; line-height: 1.1;
+  text-align: center; text-shadow: 0 3px 0 var(--rojo-hondo);
+  scroll-margin-top: 32px;
+}
+#guardadas h2:focus { outline: none; }
+.vacio {
+  width: fit-content; max-width: 46ch; margin: 20px auto 0; padding: 14px 22px 11px;
+  text-align: center; background: var(--rojo-hondo); border-radius: 12px;
+}
+.lista {
+  list-style: none; margin-top: 28px; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+}
+.colgada { position: relative; padding: 40px 14px 26px; min-width: 0; }
+.cuerda { position: absolute; left: 0; right: 0; top: 14px; height: 4px; background: var(--noche); }
+.cuerda i {
+  position: absolute; top: 2px; width: 13px; height: 19px;
+  border-radius: 45% 45% 50% 50%; background: var(--c);
+  border-top: 5px solid var(--noche);
+  box-shadow: 0 4px 14px 2px var(--c);
+  animation: titilar 2.4s ease-in-out var(--d) infinite alternate;
+}
+@keyframes titilar { to { opacity: .45; } }
+
+.tarjeta {
+  position: relative; height: 100%; max-width: 440px; margin: 0 auto; padding: 8px;
+  background: var(--rayas); border-radius: 5px; color: var(--tinta);
+  box-shadow: 0 14px 26px rgb(60 0 10 / .45);
+  transform-origin: 50% -20px; rotate: var(--giro);
+}
+.tarjeta::before {
+  content: ""; position: absolute; z-index: 1; top: -32px; left: calc(50% - 7px);
+  width: 14px; height: 48px; border-radius: 3px;
+  background: linear-gradient(90deg, #d99a4e 45%, #8b5722 45% 55%, #d99a4e 55%);
+}
+.tarjeta-hoja {
+  height: 100%; display: flex; flex-direction: column; gap: 8px;
+  padding: 24px 18px 16px; background: #fff; border-radius: 2px;
+}
+.editando .tarjeta { outline: 4px solid var(--oro); }
+.tarjeta header { display: flex; justify-content: space-between; gap: 12px; }
+.tarjeta h3 { font: 1.9rem/1.1 var(--mano); color: #a50f26; overflow-wrap: anywhere; }
+.tarjeta time { font-size: .95rem; color: #4d5c76; }
+.estampilla { flex: none; width: 52px; height: 68px; padding: 5px; background: var(--pino); outline: 3px dotted #fff; outline-offset: -2px; }
+.resumen {
+  font: 1.3rem/1.3 var(--mano); overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+}
+.pedido { font-weight: 700; overflow-wrap: anywhere; }
+.tarjeta footer { margin-top: auto; padding-top: 8px; display: flex; flex-wrap: wrap; gap: 10px; }
+.tarjeta footer p { width: 100%; font-weight: 700; }
+
+/* ---------- Escena de envío ---------- */
+#escena { position: fixed; inset: 0; z-index: 20; overflow: hidden; background: var(--noche); }
+#noche { position: absolute; inset: 0; }
+#mensaje-escena {
+  position: absolute; z-index: 5; inset: 9vh 20px auto; text-align: center;
+  font-size: clamp(1.7rem, 5vw, 3rem); font-weight: 800; line-height: 1.15;
+  text-shadow: 0 3px 0 var(--noche), 0 0 18px var(--noche);
+}
+#saltar { position: absolute; z-index: 30; right: 20px; bottom: 20px; }
+#sobre {
+  position: absolute; z-index: 3; width: 280px; height: 180px;
+  left: calc(50% - 140px); top: calc(50% - 60px); perspective: 900px;
+}
+#sobre > div { position: absolute; }
+.sobre-fondo { inset: 0; background: #c9d5e6; border-radius: 6px; }
+.sobre-carta {
+  z-index: 1; left: 18px; right: 18px; top: 10px; height: 160px; padding: 22px 20px;
+  background: #fff; border-radius: 3px; display: grid; gap: 12px; align-content: start;
+}
+.sobre-carta i { height: 6px; border-radius: 3px; background: #a50f26; }
+.sobre-carta i:nth-child(2) { width: 82%; }
+.sobre-carta i:nth-child(3) { width: 92%; }
+.sobre-carta i:nth-child(4) { width: 50%; }
+.sobre-frente {
+  z-index: 1; inset: 0; border-radius: 6px; background: #e8eef7;
+  clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%);
+}
+.sobre-frente::after { content: ""; position: absolute; inset: auto 0 0; height: 14px; background: var(--rayas); }
+.sobre-solapa {
+  z-index: 0; left: 0; right: 0; top: 0; height: 112px; background: #f7fafc;
+  clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: 50% 0;
+}
+.sobre-sello {
+  z-index: 3; left: calc(50% - 30px); top: 78px; width: 60px; height: 60px;
+  display: grid; place-items: center; font-size: 30px; color: #ffd9de;
+  background: var(--rojo); border-radius: 47% 53% 50% 50% / 52% 48% 53% 47%;
+  box-shadow: inset 0 0 0 6px #930d21, 0 3px 6px rgb(0 0 0 / .35);
+}
+#trineo { position: absolute; z-index: 4; left: 0; top: 0; }
+
+#anuncio {
+  position: fixed; z-index: 40; left: 50%; bottom: 24px; translate: -50% 0;
+  width: max-content; max-width: calc(100% - 32px); padding: 14px 24px 11px;
+  background: var(--noche); color: #fff; border-radius: 12px; font-weight: 700;
+  box-shadow: 0 8px 24px rgb(0 0 0 / .4);
+  opacity: 0; transform: translateY(20px); pointer-events: none;
+  transition: opacity .25s, transform .25s var(--salida);
+}
+#anuncio.visible { opacity: 1; transform: none; }
+
+@media (max-width: 560px) {
+  .papel { padding: 10px; }
+  .acciones .boton { flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
