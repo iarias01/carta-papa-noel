@@ -189,6 +189,18 @@ fieldset { border: 0; padding: 0; }
 .tarjeta footer { margin-top: auto; padding-top: 8px; display: flex; flex-wrap: wrap; gap: 10px; }
 .tarjeta footer p { width: 100%; font-weight: 700; }
 
+/* ---------- Firma ---------- */
+.firma { position: relative; z-index: 2; padding: 0 16px 36px; text-align: center; }
+.firma p {
+  display: inline-block; padding: 0 20px;
+  background: var(--rojo-hondo); border-radius: 12px;
+}
+.firma a {
+  display: inline-block; padding: 12px 0 9px;
+  color: var(--oro); font-weight: 700; text-underline-offset: 4px;
+}
+.firma a:hover { color: #fff; }
+
 /* ---------- Escena de envío ---------- */
 #escena { position: fixed; inset: 0; z-index: 20; overflow: hidden; background: var(--noche); }
 #noche { position: absolute; inset: 0; }
