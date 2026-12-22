@@ -5,7 +5,7 @@
 
 /* ---------- Barra de arriba: idioma, estilo y sonido (los dos estilos) ---------- */
 .estilos {
-  position: relative; z-index: 3;
+  position: relative; z-index: 5;
   display: flex; justify-content: flex-end; align-items: center; gap: 6px;
   padding: 8px 16px; background: var(--noche);
 }
@@ -16,34 +16,45 @@
 }
 .estilos select:hover { border-color: currentColor; }
 .estilos option { background: #fff; color: #1d2f4f; }
+/* Switch: las dos palabras van adentro y la perilla se desliza detrás de la elegida. */
 .cambio {
-  display: flex; align-items: center; gap: 10px;
-  min-height: 44px; padding: 0 10px; border: 0; border-radius: 99px; background: none;
-  font-weight: 700; cursor: pointer;
+  position: relative; display: grid; grid-template-columns: 1fr 1fr; align-items: center;
+  height: 44px; padding: 0; overflow: hidden;
+  border: 3px solid var(--tinta); border-radius: 99px;
+  background: #fff; color: #1d2f4f; font-weight: 700; cursor: pointer;
 }
-.cambio .nombre { padding-top: 3px; opacity: .72; }
-.cambio[aria-checked=false] .nombre:nth-child(2), .cambio[aria-checked=true] .nombre:nth-child(4) { opacity: 1; text-decoration: underline 3px; text-underline-offset: 5px; }
-.cambio .icono { display: none; font-size: 1.25rem; }
-.riel {
-  position: relative; width: 62px; height: 34px; flex: none;
-  border: 3px solid var(--tinta); border-radius: 99px; background: var(--oro);
-  transition: background-color .25s;
+.cambio::before {
+  content: ""; position: absolute; inset: 3px auto 3px 3px; width: calc(50% - 3px);
+  border-radius: 99px; background: var(--oro);
+  transition: transform .3s cubic-bezier(.34, 1.4, .5, 1);
 }
-.perilla {
-  position: absolute; top: 2px; left: 2px; width: 24px; height: 24px;
-  border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px var(--tinta);
-  transition: transform .3s cubic-bezier(.34, 1.7, .5, 1), width .15s;
-}
-.cambio:active .perilla { width: 30px; }
-.cambio[aria-checked=true] .riel { background: var(--rojo); }
-.cambio[aria-checked=true] .perilla { transform: translateX(28px); }
-.cambio[aria-checked=true]:active .perilla { transform: translateX(22px); }
-[data-estilo=lana] .riel { border-color: #fff; }
+.cambio[aria-checked=true]::before { transform: translateX(100%); background: var(--rojo); }
+.cambio .nombre { position: relative; padding: 4px 16px 0; text-align: center; white-space: nowrap; }
+.cambio[aria-checked=true] .nombre:last-child { color: #fff; }
+.cambio:hover { background: #ffeeb0; }
+
 .estilos .sonido {
+  position: relative; display: grid; place-items: center; flex: none;
   width: 44px; height: 44px; padding: 0; border: 3px solid var(--tinta); border-radius: 50%;
-  background: #fff; color: var(--tinta); font-size: 1.35rem; line-height: 1; cursor: pointer;
+  background: #fff; color: #1d2f4f; cursor: pointer;
 }
 .estilos .sonido:hover { background: #ffeeb0; }
+.sonido svg { display: block; width: 26px; height: 26px; }
+.sonido .cruz, .sonido[data-sonido=no] .ondas { display: none; }
+.sonido[data-sonido=no] .cruz { display: inline; }
+.sonido[data-sonido=espera] { background: var(--oro); animation: latir 1s ease-in-out infinite alternate; }
+@keyframes latir { to { transform: scale(1.1); } }
+.aviso-sonido {
+  display: none; position: absolute; top: calc(100% + 9px); right: -4px;
+  white-space: nowrap; font-size: 1rem; padding: 7px 12px 4px;
+  background: #fff; border: 3px solid var(--tinta); border-radius: 14px; font-weight: 700; line-height: 1.2;
+}
+.aviso-sonido::before {
+  content: ""; position: absolute; top: -9px; right: 15px; width: 12px; height: 12px;
+  background: #fff; border: solid var(--tinta); border-width: 3px 0 0 3px; transform: rotate(45deg);
+}
+.sonido[data-sonido=espera] .aviso-sonido { display: block; animation: irse .3s 5s forwards; }
+@keyframes irse { to { opacity: 0; visibility: hidden; } }
 
 ::view-transition-old(root) { animation: none; }
 ::view-transition-new(root) { animation: iris .7s cubic-bezier(.7, 0, .3, 1); mix-blend-mode: normal; }
@@ -227,8 +238,8 @@
 
 @media (max-width: 760px) {
   .estilos { padding: 8px; gap: 2px; font-size: 1rem; }
-  .cambio .nombre { display: none; }
-  .cambio .icono { display: block; }
+  .estilos select { padding-inline: 4px; }
+  .cambio .nombre { padding-inline: 9px; font-size: .92rem; }
   .globo { left: auto; right: -4%; top: -6%; }
   .guante { width: 64px; top: -26px; }
   .guante.i { left: 4%; }

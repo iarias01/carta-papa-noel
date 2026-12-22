@@ -730,7 +730,7 @@
   }
   $('cambio-estilo').onclick = () => {
     if (ocupado) return;
-    const b = document.querySelector('.riel');
+    const b = $('cambio-estilo');
     const estilo = esLana() ? 'caricatura' : 'lana';
     Sonido.tocar('interruptor');
     recordar('estilo-papa-noel', estilo);
@@ -778,19 +778,21 @@
   };
 
   /* ---------- Sonido ---------- */
-  function ponerSonido(prendido) {
-    Sonido.activar(prendido);
-    $('sonido').setAttribute('aria-pressed', String(prendido));
-    $('sonido').textContent = prendido ? '🔊' : '🔇';
-  }
+  let quiereSonido = recordado('sonido-papa-noel') !== 'no';
+  Sonido.alCambiar(() => {
+    if (document.hidden) return;
+    const estado = !quiereSonido ? 'no' : Sonido.sonando() ? 'si' : 'espera';
+    $('sonido').dataset.sonido = estado;
+    $('sonido').setAttribute('aria-pressed', String(estado === 'si'));
+  });
   $('sonido').onclick = () => {
-    const prendido = $('sonido').getAttribute('aria-pressed') !== 'true';
-    recordar('sonido-papa-noel', prendido ? 'si' : 'no');
-    ponerSonido(prendido);
+    quiereSonido = !Sonido.sonando();
+    recordar('sonido-papa-noel', quiereSonido ? 'si' : 'no');
+    Sonido.activar(quiereSonido);
   };
 
   /* ---------- Arranque ---------- */
-  ponerSonido(recordado('sonido-papa-noel') !== 'no');
+  Sonido.activar(quiereSonido);
   traducir();
   modoEdicion(false);
   aplicarEstilo(raiz.dataset.estilo, !sinMovimiento.matches);

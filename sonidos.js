@@ -4,6 +4,7 @@ const Sonido = (() => {
   'use strict';
   let ctx, maestro, musica, efectos, escena, ruido;
   let activo = true;
+  let alCambiar = () => {};
 
   const NOTAS = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
   const frecuencia = (nota) => {
@@ -44,11 +45,12 @@ const Sonido = (() => {
     maestro = ctx.createGain();
     musica = ctx.createGain();
     efectos = ctx.createGain();
-    musica.gain.value = 0.13;
+    musica.gain.value = 0.18;
     efectos.gain.value = 0.5;
     musica.connect(maestro);
     efectos.connect(maestro);
     maestro.connect(limite).connect(ctx.destination);
+    ctx.onstatechange = () => alCambiar();
     cargarRisa();
     ruido = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const datos = ruido.getChannelData(0);
@@ -204,12 +206,13 @@ const Sonido = (() => {
     if (activo && !document.hidden) ctx.resume().then(empezarMusica).catch(() => {});
     else ctx.suspend().catch(() => {});
   }
-  function despertar() {
-    if (!activo) return;
+  function despertar(e) {
+    // El botón de sonido decide por su cuenta: si no, este toque prendería y el botón apagaría.
+    if (!activo || e.target.closest?.('#sonido')) return;
     preparar();
     if (ctx && (ctx.state !== 'running' || !reloj)) ajustar();
   }
-  ['pointerup', 'click', 'keydown'].forEach((e) => addEventListener(e, despertar, { capture: true, passive: true }));
+  ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach((e) => addEventListener(e, despertar, { capture: true, passive: true }));
   document.addEventListener('visibilitychange', ajustar);
 
   return {
@@ -220,11 +223,19 @@ const Sonido = (() => {
       if (ctx.state === 'running') listo();
       else if (navigator.userActivation?.isActive) ctx.resume().then(listo).catch(() => {});
     },
-    activar(valor) { activo = valor; if (valor && navigator.userActivation?.isActive) preparar(); ajustar(); },
+    /** Si el navegador todavía no lo permite, queda esperando el primer toque. */
+    activar(valor) {
+      activo = valor;
+      if (valor) preparar();
+      ajustar();
+      alCambiar();
+    },
+    sonando: () => activo && ctx?.state === 'running',
+    alCambiar(avisar) { alCambiar = avisar; },
     /** Baja la música durante la escena; al terminar, corta lo que quede sonando. */
     enEscena(si) {
       if (!ctx) return;
-      musica.gain.setTargetAtTime(si ? 0.05 : 0.13, ctx.currentTime, 0.2);
+      musica.gain.setTargetAtTime(si ? 0.06 : 0.18, ctx.currentTime, 0.2);
       if (!si && escena) {
         const vieja = escena;
         escena = null;

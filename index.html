@@ -76,11 +76,17 @@
         <option value="it" lang="it">Italiano</option>
       </select>
       <button type="button" role="switch" class="cambio" id="cambio-estilo" aria-checked="false" aria-label="Lana" data-t-aria="lana">
-        <span class="icono">🎨</span><span class="nombre" data-t="caricatura">Caricatura</span>
-        <span class="riel"><span class="perilla"></span></span>
-        <span class="nombre" data-t="lana">Lana</span><span class="icono">🧶</span>
+        <span class="nombre" data-t="caricatura">Caricatura</span>
+        <span class="nombre" data-t="lana">Lana</span>
       </button>
-      <button type="button" class="sonido" id="sonido" aria-pressed="true" aria-label="Música y sonidos" data-t-aria="sonido">🔊</button>
+      <button type="button" class="sonido" id="sonido" data-sonido="espera" aria-pressed="false" aria-label="Música y sonidos" data-t-aria="sonido">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3.500 9.500V14.500H7L12 19V5L7 9.500Z" fill="currentColor"/>
+          <path class="ondas" d="M15.500 9Q17.500 12 15.500 15M18.500 6.500Q22 12 18.500 17.500"/>
+          <path class="cruz" d="M16 9.500L21 14.500M21 9.500L16 14.500"/>
+        </svg>
+        <span class="aviso-sonido" data-t="tocaMusica">Tocá para escuchar música</span>
+      </button>
     </div>
     <header>
       <h1 class="solo-lector" id="saludo">Querido Papá Noel</h1>
