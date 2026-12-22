@@ -1,0 +1,206 @@
+/* Estilo "caricatura". Todo cuelga de [data-estilo=caricatura]; el de lana vive en styles.css. */
+
+[data-estilo=lana] .solo-caricatura,
+[data-estilo=caricatura] .solo-lana { display: none !important; }
+
+/* ---------- Selector de estilo (los dos estilos) ---------- */
+.estilos {
+  position: relative; z-index: 3;
+  display: flex; justify-content: flex-end; align-items: center; gap: 6px;
+  padding: 8px 16px; background: var(--noche);
+}
+.estilos span { margin-right: 6px; font-weight: 700; }
+.estilos button {
+  min-height: 44px; padding: 8px 16px 5px;
+  border: 2px solid transparent; border-radius: 99px; background: none;
+  font-weight: 700; cursor: pointer;
+}
+.estilos button:hover { border-color: currentColor; }
+.estilos button[aria-pressed=true] { background: #fff; color: var(--tinta); }
+
+::view-transition-old(root) { animation: none; }
+::view-transition-new(root) { animation: iris .7s cubic-bezier(.7, 0, .3, 1); mix-blend-mode: normal; }
+@keyframes iris {
+  from { clip-path: circle(0 at var(--ix, 90%) var(--iy, 30px)); }
+  to { clip-path: circle(150vmax at var(--ix, 90%) var(--iy, 30px)); }
+}
+
+/* ---------- Base ---------- */
+[data-estilo=caricatura] {
+  --rojo: #e5263a;
+  --rojo-hondo: #2b1b4d;
+  --pino: #1fa35c;
+  --noche: #2b1b4d;
+  --oro: #ffd23f;
+  --tinta: #2b1b4d;
+  --cielo: #3fb4f0;
+  --suelo: #e8f6ff;
+  --rayas: linear-gradient(var(--rojo) 0 0);
+  --borde: 4px solid var(--tinta);
+  --elastico: cubic-bezier(.34, 1.7, .5, 1);
+}
+[data-estilo=caricatura] body { background: var(--suelo); color: var(--tinta); }
+[data-estilo=caricatura] :focus-visible { outline-color: #7a3cff; }
+[data-estilo=caricatura] .estilos { position: absolute; inset: 0 0 auto; background: none; color: var(--tinta); }
+
+/* ---------- Escenario ---------- */
+.escenario {
+  position: relative; overflow: hidden;
+  background: linear-gradient(var(--cielo) calc(100% - 12px), var(--suelo) 0);
+  padding-top: 64px; text-align: center;
+}
+.escenario .paisaje { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; }
+.escenario .loma { position: absolute; left: 0; bottom: -4px; width: 100%; height: 92px; z-index: 2; }
+.escenario svg, #escena svg { stroke-linejoin: round; stroke-linecap: round; }
+
+.titulo {
+  position: relative; z-index: 3; padding: 0 12px;
+  font: 400 clamp(3.1rem, 8.4vw, 6.4rem)/1.05 "Titan One", var(--ui);
+  color: var(--oro);
+  -webkit-text-stroke: .13em var(--tinta); paint-order: stroke fill;
+  text-shadow: 0 .09em 0 var(--tinta);
+}
+.titulo b { font-weight: 400; display: inline-block; white-space: nowrap; margin: 0 .13em; }
+.titulo i {
+  font-style: normal; display: inline-block; transform-origin: 50% 100%;
+  animation: caer .75s calc(var(--n) * 45ms) both;
+}
+.titulo i.salta { animation: saltar .55s; }
+@keyframes caer {
+  0% { transform: translateY(-320px) scale(.8, 1.3); animation-timing-function: cubic-bezier(.5, 0, .9, .5); }
+  50% { transform: translateY(0) scale(1.3, .6); }
+  68% { transform: translateY(-26px) scale(.92, 1.12); }
+  85% { transform: translateY(0) scale(1.08, .92); }
+}
+@keyframes saltar {
+  20% { transform: scale(1.2, .7); }
+  50% { transform: translateY(-24px) scale(.9, 1.15); }
+  80% { transform: scale(1.1, .9); }
+}
+
+/* ---------- Papá Noel ---------- */
+.papa {
+  position: relative; z-index: 1; display: block;
+  width: min(400px, 84vw); margin: 4px auto 0; padding: 0;
+  border: 0; background: none; cursor: pointer;
+  animation: asomar .8s .55s cubic-bezier(.3, 1.45, .5, 1) both;
+}
+.papa svg { display: block; width: 100%; overflow: visible; }
+@keyframes asomar { from { transform: translateY(105%); } }
+.papa .respira { transform-origin: 240px 420px; animation: respirar 2.6s ease-in-out infinite alternate; }
+@keyframes respirar { to { transform: scale(1.012, .982); } }
+.papa .pompon { transform-origin: 372px 88px; animation: pompon 2.6s ease-in-out infinite alternate; }
+@keyframes pompon { from { transform: rotate(-5deg); } to { transform: rotate(9deg); } }
+.papa .ojos { transform-origin: 240px 194px; animation: pestanear 4.2s infinite; }
+@keyframes pestanear { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.06); } }
+.papa .pupilas { transition: transform .12s ease-out; }
+.papa .ceja { transform-box: fill-box; transform-origin: center; transition: transform .3s var(--elastico); }
+.papa [class^=boca] { display: none; }
+.papa [data-cara=feliz] .boca-feliz, .papa [data-cara=duda] .boca-duda, .papa [data-cara=susto] .boca-susto { display: inline; }
+.papa [data-cara=duda] .ceja.d { transform: translateY(-15px) rotate(12deg); }
+.papa [data-cara=duda] .ceja.i { transform: translateY(5px) rotate(8deg); }
+.papa [data-cara=susto] .ceja { transform: translateY(-15px); }
+.papa.rie svg { animation: reir .16s linear 6 alternate; }
+@keyframes reir { from { transform: translateY(0) rotate(-1.2deg); } to { transform: translateY(-9px) rotate(1.2deg); } }
+
+.globo {
+  position: absolute; z-index: 4; left: 78%; top: 10%;
+  width: max-content; max-width: 200px; padding: 12px 18px 8px;
+  background: #fff; color: var(--tinta); border: var(--borde); border-radius: 24px;
+  font: 800 1.25rem/1.2 var(--ui);
+  transform: scale(0); transform-origin: 0 100%; transition: transform .3s var(--elastico);
+}
+.globo::after {
+  content: ""; position: absolute; left: 14px; bottom: -13px; width: 18px; height: 18px;
+  background: #fff; border: solid var(--tinta); border-width: 0 0 4px 4px; transform: skewY(-38deg);
+}
+.globo.visible { transform: scale(1); }
+
+/* ---------- Vecinos del paisaje ---------- */
+.nube { animation: nube 16s ease-in-out infinite alternate; }
+.nube.b { animation-duration: 22s; animation-direction: alternate-reverse; }
+@keyframes nube { to { transform: translateX(70px); } }
+.muneco { transform-box: fill-box; transform-origin: 50% 100%; animation: bailar 1.5s ease-in-out infinite alternate; }
+@keyframes bailar { from { transform: rotate(-3deg) scaleY(1); } to { transform: rotate(4deg) scaleY(.97); } }
+.brazo { transform-box: fill-box; transform-origin: 0 100%; animation: saludar .5s ease-in-out infinite alternate; }
+@keyframes saludar { from { transform: rotate(-14deg); } to { transform: rotate(16deg); } }
+.reno { transform-box: fill-box; transform-origin: 50% 100%; animation: curiosear 3.4s ease-in-out infinite; }
+@keyframes curiosear { 0%, 45%, 100% { transform: rotate(0); } 58%, 85% { transform: rotate(-7deg) translateY(-6px); } }
+.nariz { transform-box: fill-box; transform-origin: center; animation: nariz .9s ease-in-out infinite alternate; }
+@keyframes nariz { to { transform: scale(1.16); } }
+.humo { transform-box: fill-box; animation: humo 3s ease-out infinite; }
+.humo.b { animation-delay: -1.5s; }
+@keyframes humo { from { transform: translateY(20px) scale(.3); opacity: 1; } to { transform: translateY(-60px) scale(1.3); opacity: 0; } }
+
+/* ---------- Carta ---------- */
+[data-estilo=caricatura] .papel {
+  position: relative; margin-top: -64px; padding: 12px;
+  border: 5px solid var(--tinta); border-radius: 26px;
+  box-shadow: 0 10px 0 var(--tinta);
+}
+[data-estilo=caricatura] .hoja { border: var(--borde); border-radius: 14px; padding-top: 58px; }
+[data-estilo=caricatura] #nombre { width: min(215px, 100%); }
+.guante { position: absolute; z-index: 1; top: -34px; width: 84px; }
+.guante.i { left: calc(50% - 206px); }
+.guante.d { right: calc(50% - 206px); transform: scaleX(-1); }
+[data-estilo=caricatura] .opciones span { border: 3px solid var(--tinta); transition: transform .2s var(--elastico), background-color .15s; }
+[data-estilo=caricatura] .opciones label:hover span { transform: translateY(-3px) rotate(-1.5deg); border-color: var(--tinta); }
+[data-estilo=caricatura] .opciones input:checked + span { background: var(--oro); color: var(--tinta); border-color: var(--tinta); }
+[data-estilo=caricatura] .boton {
+  border: 3px solid var(--tinta); box-shadow: 0 4px 0 var(--tinta);
+}
+[data-estilo=caricatura] .boton.principal {
+  font: 400 1.5rem/1.3 "Titan One", var(--ui); padding: 14px 34px;
+  background: #14804a; border-radius: 99px; box-shadow: 0 6px 0 var(--tinta);
+}
+[data-estilo=caricatura] .boton.principal:hover { background: #0f6b3d; animation: gelatina .45s; }
+@keyframes gelatina { 30% { transform: scale(1.09, .9); } 60% { transform: scale(.95, 1.07); } }
+[data-estilo=caricatura] .boton:active { transform: translateY(4px); box-shadow: 0 0 0 var(--tinta); }
+[data-estilo=caricatura] .boton.suave { background: #fff; }
+[data-estilo=caricatura] .boton.suave:hover { background: #ffeeb0; }
+[data-estilo=caricatura] .boton.peligro { background: #cf1a2e; }
+[data-estilo=caricatura] .error { color: #c3142a; }
+
+/* ---------- Cartas colgadas ---------- */
+[data-estilo=caricatura] #guardadas h2 { font: 400 clamp(2.4rem, 6vw, 3.8rem)/1.1 "Titan One", var(--ui); text-shadow: none; }
+[data-estilo=caricatura] .vacio { background: #fff; border: var(--borde); border-radius: 20px; }
+[data-estilo=caricatura] .cuerda i { width: 17px; height: 24px; border: 3px solid var(--tinta); box-shadow: none; }
+[data-estilo=caricatura] .tarjeta {
+  border: var(--borde); border-radius: 18px; box-shadow: 0 8px 0 var(--tinta); background: var(--rojo);
+}
+[data-estilo=caricatura] .colgada:nth-child(3n+2) .tarjeta { background: var(--pino); }
+[data-estilo=caricatura] .colgada:nth-child(3n) .tarjeta { background: var(--oro); }
+[data-estilo=caricatura] .tarjeta::before { border: 3px solid var(--tinta); }
+[data-estilo=caricatura] .tarjeta-hoja { border: 3px solid var(--tinta); border-radius: 9px; }
+[data-estilo=caricatura] .editando .tarjeta { outline: 5px solid #7a3cff; outline-offset: 4px; }
+[data-estilo=caricatura] .estampilla { background: #bfe8ff; outline: 3px solid var(--tinta); border-radius: 6px; }
+[data-estilo=caricatura] .firma p { color: #fff; }
+
+/* ---------- Escena de envío ---------- */
+#noche-caricatura { position: absolute; inset: 0; width: 100%; height: 100%; }
+#trineo svg { display: block; width: 100%; height: 100%; overflow: visible; animation: galopar .32s ease-in-out infinite alternate; }
+@keyframes galopar { from { transform: translateY(-5px) rotate(-1.5deg); } to { transform: translateY(5px) rotate(1.5deg); } }
+.patas { animation: patas .26s linear infinite alternate; transform-box: fill-box; transform-origin: 50% 0; }
+@keyframes patas { from { transform: skewX(24deg); } to { transform: skewX(-24deg); } }
+.titila { animation: titila 1.1s ease-in-out infinite alternate; }
+.titila.b { animation-delay: -.8s; }
+@keyframes titila { to { opacity: .25; } }
+[data-estilo=caricatura] #escena { background: #2f2c86; color: #fff; }
+[data-estilo=caricatura] #mensaje-escena {
+  font: 400 clamp(1.9rem, 5.4vw, 3.4rem)/1.15 "Titan One", var(--ui); color: var(--oro);
+  -webkit-text-stroke: .14em var(--tinta); paint-order: stroke fill; text-shadow: 0 .09em 0 var(--tinta);
+}
+[data-estilo=caricatura] #sobre {
+  filter: drop-shadow(3px 0 0 var(--tinta)) drop-shadow(-3px 0 0 var(--tinta)) drop-shadow(0 3px 0 var(--tinta)) drop-shadow(0 -3px 0 var(--tinta));
+}
+[data-estilo=caricatura] .sobre-fondo { background: #ffb52e; }
+[data-estilo=caricatura] .sobre-frente { background: var(--oro); }
+[data-estilo=caricatura] .sobre-solapa { background: #ffe07a; }
+[data-estilo=caricatura] .sobre-sello { border: 4px solid var(--tinta); box-shadow: none; color: #fff; }
+
+@media (max-width: 760px) {
+  .globo { left: auto; right: -4%; top: -6%; }
+  .guante { width: 64px; top: -26px; }
+  .guante.i { left: 4%; }
+  .guante.d { right: 4%; }
+}

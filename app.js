@@ -5,6 +5,9 @@
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const SALIDA = 'cubic-bezier(.2,.8,.2,1)';
 
+  const raiz = document.documentElement;
+  const esLana = () => raiz.dataset.estilo === 'lana';
+
   /* =====================================================
      Tejido: todo dibujo es una grilla de puntos de lana
      ===================================================== */
@@ -145,7 +148,8 @@
     bx.fillStyle = LANA.R[1];
     bx.fillRect(0, 0, S, S);
     for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) tejer(bx, 'R', i * S, j * S, S);
-    document.body.style.background = `${LANA.R[0]} url(${baldosa.toDataURL()}) ${x0}px 0 / ${s}px ${s}px`;
+    document.body.style.setProperty('--tejido',
+      `${LANA.R[0]} url(${baldosa.toDataURL()}) ${x0}px ${$('estilos').offsetHeight}px / ${s}px ${s}px`);
     // En pantallas anchas la carta se apoya sobre la guarda de renos.
     $('pagina').style.setProperty('--solape', dosLineas ? '0px' : `${-(filas.length - inicioBanda - 2) * s}px`);
 
@@ -172,6 +176,7 @@
   }
 
   function dibujarNoche() {
+    if (!esLana()) return; // la caricatura usa un SVG
     const w = innerWidth, h = innerHeight, s = 14, S = Math.round(s * dpr);
     const ctx = tamanio($('noche'), w, h);
     const cols = Math.ceil(w / s), filas = Math.ceil(h / s);
@@ -192,7 +197,11 @@
 
   function dibujarTrineo() {
     const s = innerWidth < 700 ? 5 : 9, S = Math.round(s * dpr);
-    const ctx = tamanio($('trineo'), 58 * s, 18 * s);
+    const medida = { ancho: 58 * s, s };
+    $('trineo').style.width = 58 * s + 'px';
+    $('trineo').style.height = 18 * s + 'px';
+    if (!esLana()) return medida;
+    const ctx = tamanio($('trineo-lana'), 58 * s, 18 * s);
     const poner = (dibujo, x0, y0, color) => dibujo.forEach((fila, f) => [...fila].forEach((p, c) => {
       if (p !== '.') tejer(ctx, color || p, (x0 + c) * S, (y0 + f) * S, S);
     }));
@@ -201,7 +210,7 @@
     poner(CIERVO_VOLANDO, 23, 1, 'C');
     poner(CIERVO_VOLANDO, 41, 1, 'C');
     tejer(ctx, 'R', 55 * S, 6 * S, S); // la nariz de Rodolfo
-    return { ancho: 58 * s, s };
+    return medida;
   }
 
   /* ---------- Nieve ---------- */
@@ -282,6 +291,7 @@
     $('regalo').value = c?.pendiente ?? '';
     regalos = [...(c?.regalos ?? [])];
     pintarRegalos();
+    ponerCara();
     ['nombre', 'edad', 'mensaje', 'regalo'].forEach((k) => error(k, ''));
     $('error-general').textContent = '';
   }
@@ -453,7 +463,21 @@
     estampilla.width = 11 * 12;
     estampilla.height = 15 * 12;
     const ctx = estampilla.getContext('2d');
-    ARBOL.forEach((f, y) => [...f].forEach((p, x) => { if (p !== '.') tejer(ctx, p, x * 12, y * 12, 12); }));
+    if (esLana()) {
+      ARBOL.forEach((f, y) => [...f].forEach((p, x) => { if (p !== '.') tejer(ctx, p, x * 12, y * 12, 12); }));
+    } else {
+      ctx.lineWidth = 7;
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#2b1b4d';
+      [['M54 176V140H78V176Z', '#9a5a34'], ['M6 146Q66 162 126 146L66 60Z', '#17894c'],
+        ['M22 102Q66 118 110 102L66 34Z', '#35c274'], ['M66 6L74 26L94 28L79 41L84 60L66 50L48 60L53 41L38 28L58 26Z', '#ffd23f'],
+      ].forEach(([d, color]) => {
+        const figura = new Path2D(d);
+        ctx.fillStyle = color;
+        ctx.fill(figura);
+        ctx.stroke(figura);
+      });
+    }
     cabeza.append(quien, estampilla);
 
     hoja.append(cabeza);
@@ -617,11 +641,83 @@
     $('nieve').classList.remove('en-escena');
   }
 
+  /* =====================================================
+     Papá Noel de caricatura
+     ===================================================== */
+  const CARAS = {
+    'Muy bien': ['feliz', '¡Así me gusta!'],
+    'Más o menos': ['duda', 'Mmm… ¿seguro?'],
+    'Hice travesuras': ['susto', '¡¿Travesuras?!'],
+  };
+  function ponerCara() {
+    $('papa-svg').dataset.cara = (CARAS[form.conducta.value] || CARAS['Muy bien'])[0];
+  }
+  let relojGlobo;
+  function decir(frase) {
+    $('globo').textContent = frase;
+    $('globo').classList.add('visible');
+    clearTimeout(relojGlobo);
+    relojGlobo = setTimeout(() => $('globo').classList.remove('visible'), 2200);
+  }
+  form.addEventListener('change', (e) => {
+    if (e.target.name !== 'conducta') return;
+    ponerCara();
+    decir(CARAS[e.target.value][1]);
+  });
+  $('papa').onclick = () => {
+    decir('¡Jo, jo, jo!');
+    $('papa').classList.remove('rie');
+    void $('papa').offsetWidth; // reinicia la risa si ya se estaba riendo
+    $('papa').classList.add('rie');
+  };
+  function mirar(x, y) {
+    if (esLana()) return;
+    const r = $('papa').getBoundingClientRect();
+    const dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height * 0.46);
+    const lejos = Math.hypot(dx, dy) || 1;
+    const k = Math.min(1, lejos / 160);
+    $('pupilas').style.transform = `translate(${(dx / lejos) * k * 8}px, ${(dy / lejos) * k * 11}px)`;
+  }
+  addEventListener('pointermove', (e) => mirar(e.clientX, e.clientY), { passive: true });
+  // Lee lo que se va escribiendo.
+  form.addEventListener('input', (e) => {
+    const r = e.target.getBoundingClientRect();
+    mirar(r.left + Math.min(r.width, 20 + (e.target.value.length % 40) * 12), r.top);
+  });
+  $('titulo').addEventListener('pointerover', (e) => { if (e.target.tagName === 'I') e.target.classList.add('salta'); });
+  $('titulo').addEventListener('animationend', (e) => { if (e.animationName === 'saltar') e.target.classList.remove('salta'); });
+
+  /* ---------- Cambio de estilo ---------- */
+  function aplicarEstilo(estilo, animar) {
+    raiz.dataset.estilo = estilo;
+    document.querySelectorAll('[data-elegir]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.elegir === estilo)));
+    document.querySelector('meta[name=theme-color]').content = esLana() ? '#b3122a' : '#3fb4f0';
+    if (esLana()) dibujarTejido(animar);
+    pintarCartas();
+  }
+  $('estilos').onclick = (e) => {
+    const b = e.target.closest('[data-elegir]');
+    if (!b || ocupado || b.dataset.elegir === raiz.dataset.estilo) return;
+    const estilo = b.dataset.elegir;
+    try { localStorage.setItem('estilo-papa-noel', estilo); } catch { /* se usa igual, sin recordarlo */ }
+    if (!document.startViewTransition || sinMovimiento.matches) { aplicarEstilo(estilo, false); return; }
+    // El estilo nuevo se abre en círculo desde el botón, como en los dibujitos.
+    const r = b.getBoundingClientRect();
+    raiz.style.setProperty('--ix', r.left + r.width / 2 + 'px');
+    raiz.style.setProperty('--iy', r.top + r.height / 2 + 'px');
+    document.startViewTransition(() => aplicarEstilo(estilo, false));
+  };
+
   /* ---------- Arranque ---------- */
-  dibujarTejido(!sinMovimiento.matches);
-  pintarCartas();
+  aplicarEstilo(raiz.dataset.estilo, !sinMovimiento.matches);
+  ponerCara();
   nevar();
-  if (!sinMovimiento.matches) {
+  if (!sinMovimiento.matches && !esLana()) {
+    // Papá Noel levanta la carta.
+    form.animate([
+      { transform: 'translateY(70vh) rotate(-5deg)' }, { transform: 'translateY(0) rotate(0deg)' },
+    ], { duration: 750, delay: 950, fill: 'backwards', easing: 'cubic-bezier(.3,1.35,.5,1)' });
+  } else if (!sinMovimiento.matches) {
     // La carta se despliega cuando el tejido está casi listo.
     form.animate([
       { transform: 'perspective(1400px) translateY(-40px) rotateX(-88deg)', opacity: 0 },
@@ -633,7 +729,9 @@
   let ancho = document.documentElement.clientWidth;
   addEventListener('resize', () => {
     const nuevo = document.documentElement.clientWidth;
-    if (nuevo !== ancho) { ancho = nuevo; dibujarTejido(false); }
+    if (nuevo === ancho) return;
+    ancho = nuevo;
+    if (esLana()) dibujarTejido(false);
   });
   // Otra pestaña cambió las cartas.
   addEventListener('storage', (e) => {

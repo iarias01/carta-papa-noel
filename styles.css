@@ -15,8 +15,8 @@
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
 body {
-  /* app.js agrega el punto de lana como textura */
-  background-color: var(--rojo);
+  /* app.js define --tejido: el punto de lana como textura */
+  background: var(--tejido, var(--rojo));
   color: var(--lana);
   font: 500 1.0625rem/1.5 var(--ui);
   min-height: 100vh;
