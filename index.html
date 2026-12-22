@@ -27,7 +27,7 @@
     "description": "Página para escribirle una carta a Papá Noel, guardarla y editarla.",
     "applicationCategory": "EntertainmentApplication",
     "operatingSystem": "Web",
-    "inLanguage": "es",
+    "inLanguage": ["es", "en", "pt", "fr", "it"],
     "author": {
       "@type": "Person",
       "name": "Ignacio Arias",
@@ -67,13 +67,23 @@
   <canvas id="nieve" aria-hidden="true"></canvas>
 
   <div id="pagina">
-    <div class="estilos" id="estilos" role="group" aria-label="Estilo de la página">
-      <span>Estilo</span>
-      <button type="button" data-elegir="caricatura" aria-pressed="true">Caricatura</button>
-      <button type="button" data-elegir="lana" aria-pressed="false">Lana</button>
+    <div class="estilos" id="estilos">
+      <select id="idioma" aria-label="Idioma" data-t-aria="idioma">
+        <option value="es" lang="es">Español</option>
+        <option value="en" lang="en">English</option>
+        <option value="pt" lang="pt">Português</option>
+        <option value="fr" lang="fr">Français</option>
+        <option value="it" lang="it">Italiano</option>
+      </select>
+      <button type="button" role="switch" class="cambio" id="cambio-estilo" aria-checked="false" aria-label="Lana" data-t-aria="lana">
+        <span class="icono">🎨</span><span class="nombre" data-t="caricatura">Caricatura</span>
+        <span class="riel"><span class="perilla"></span></span>
+        <span class="nombre" data-t="lana">Lana</span><span class="icono">🧶</span>
+      </button>
+      <button type="button" class="sonido" id="sonido" aria-pressed="true" aria-label="Música y sonidos" data-t-aria="sonido">🔊</button>
     </div>
     <header>
-      <h1 class="solo-lector">Querido Papá Noel</h1>
+      <h1 class="solo-lector" id="saludo">Querido Papá Noel</h1>
       <canvas id="tejido" class="solo-lana" aria-hidden="true"></canvas>
 
       <div class="escenario solo-caricatura">
@@ -164,8 +174,8 @@
           <path d="M1204 408Q1263 438 1322 408L1326 436Q1263 466 1200 436Z" fill="#1fa35c"/>
         </g>
       </svg>
-        <div class="titulo" id="titulo" aria-hidden="true"><b><i style="--n:0">Q</i><i style="--n:1">u</i><i style="--n:2">e</i><i style="--n:3">r</i><i style="--n:4">i</i><i style="--n:5">d</i><i style="--n:6">o</i></b> <b><i style="--n:7">P</i><i style="--n:8">a</i><i style="--n:9">p</i><i style="--n:10">á</i></b> <b><i style="--n:11">N</i><i style="--n:12">o</i><i style="--n:13">e</i><i style="--n:14">l</i></b></div>
-        <button type="button" class="papa" id="papa" aria-label="Hacer reír a Papá Noel">
+        <div class="titulo" id="titulo" aria-hidden="true"></div>
+        <button type="button" class="papa" id="papa" aria-label="Hacer reír a Papá Noel" data-t-aria="reirAria">
         <svg viewBox="0 0 480 420" aria-hidden="true" id="papa-svg" data-cara="feliz" stroke="#2b1b4d" stroke-width="7">
           <g class="respira">
             <path d="M34 430C34 316 130 270 240 270C350 270 446 316 446 430Z" fill="#e5263a"/>
@@ -209,64 +219,64 @@
           <path d="M48 70V52" fill="none" stroke-linecap="round"/><rect x="5" y="4" width="70" height="26" rx="13" fill="#fff"/>
         </svg>
         <div class="hoja">
-          <p id="aviso-edicion" class="aviso-edicion" hidden>Estás editando una carta guardada.</p>
+          <p id="aviso-edicion" class="aviso-edicion" data-t="avisoEdicion" hidden>Estás editando una carta guardada.</p>
 
           <p class="renglon">
-            <label for="nombre">Me llamo</label>
-            <input id="nombre" name="nombre" maxlength="40" autocomplete="given-name" placeholder="tu nombre" aria-describedby="error-nombre">
-            <span class="junto"><label for="edad">y tengo</label>
-            <input id="edad" name="edad" type="number" min="1" max="120" inputmode="numeric" placeholder="8" aria-describedby="error-edad"> años.</span>
+            <label for="nombre" data-t="meLlamo">Me llamo</label>
+            <input id="nombre" name="nombre" maxlength="40" autocomplete="given-name" placeholder="tu nombre" data-t-ph="tuNombre" aria-describedby="error-nombre">
+            <span class="junto"><label for="edad" data-t="yTengo">y tengo</label>
+            <input id="edad" name="edad" type="number" min="1" max="120" inputmode="numeric" placeholder="8" aria-describedby="error-edad"> <span data-t="anios">años.</span></span>
           </p>
           <p class="error" id="error-nombre" role="alert"></p>
           <p class="error" id="error-edad" role="alert"></p>
 
           <fieldset>
-            <legend>Este año me porté</legend>
+            <legend data-t="mePorte">Este año me porté</legend>
             <div class="opciones">
-              <label><input type="radio" name="conducta" value="Muy bien" checked><span>😇 Muy bien</span></label>
-              <label><input type="radio" name="conducta" value="Más o menos"><span>😅 Más o menos</span></label>
-              <label><input type="radio" name="conducta" value="Hice travesuras"><span>😈 Hice travesuras</span></label>
+              <label><input type="radio" name="conducta" value="Muy bien" checked><span data-t="muyBien">😇 Muy bien</span></label>
+              <label><input type="radio" name="conducta" value="Más o menos"><span data-t="masOMenos">😅 Más o menos</span></label>
+              <label><input type="radio" name="conducta" value="Hice travesuras"><span data-t="travesuras">😈 Hice travesuras</span></label>
             </div>
           </fieldset>
 
           <div class="campo">
-            <label for="mensaje">Quiero contarte que</label>
-            <textarea id="mensaje" name="mensaje" rows="5" maxlength="1500" placeholder="este año aprendí a andar en bici…" aria-describedby="error-mensaje"></textarea>
+            <label for="mensaje" data-t="contarte">Quiero contarte que</label>
+            <textarea id="mensaje" name="mensaje" rows="5" maxlength="1500" placeholder="este año aprendí a andar en bici…" data-t-ph="contarteEj" aria-describedby="error-mensaje"></textarea>
             <p class="error" id="error-mensaje" role="alert"></p>
           </div>
 
           <div class="campo">
-            <label for="regalo">Para Navidad me gustaría</label>
-            <ul id="regalos" class="regalos" aria-label="Regalos pedidos"></ul>
+            <label for="regalo" data-t="meGustaria">Para Navidad me gustaría</label>
+            <ul id="regalos" class="regalos" aria-label="Regalos pedidos" data-t-aria="regalosAria"></ul>
             <div class="agregar">
-              <input id="regalo" maxlength="80" placeholder="un regalo" enterkeyhint="done" aria-describedby="error-regalo">
-              <button type="button" id="agregar" class="boton suave">Agregar</button>
+              <input id="regalo" maxlength="80" placeholder="un regalo" data-t-ph="unRegalo" enterkeyhint="done" aria-describedby="error-regalo">
+              <button type="button" id="agregar" class="boton suave" data-t="agregar">Agregar</button>
             </div>
             <p class="error" id="error-regalo" role="alert"></p>
           </div>
 
           <div class="acciones">
             <button type="submit" id="enviar" class="boton principal">Enviar carta</button>
-            <button type="button" id="cancelar" class="boton suave" hidden>Cancelar</button>
+            <button type="button" id="cancelar" class="boton suave" data-t="cancelar" hidden>Cancelar</button>
           </div>
           <p class="error" id="error-general" role="alert"></p>
         </div>
       </form>
 
       <section id="guardadas" aria-labelledby="titulo-guardadas">
-        <h2 id="titulo-guardadas" tabindex="-1">Tus cartas</h2>
-        <p id="vacio" class="vacio">Todavía no enviaste ninguna. Cuando mandes la primera, va a quedar colgada acá.</p>
+        <h2 id="titulo-guardadas" tabindex="-1" data-t="tusCartas">Tus cartas</h2>
+        <p id="vacio" class="vacio" data-t="vacio">Todavía no enviaste ninguna. Cuando mandes la primera, va a quedar colgada acá.</p>
         <ul id="lista" class="lista"></ul>
       </section>
     </main>
 
     <footer class="firma">
-      <p>Hecha por <a href="https://iarias.vercel.app/" target="_blank" rel="author noopener">Ignacio Arias</a></p>
+      <p><span data-t="firma">Hecha por</span> <a href="https://iarias.vercel.app/" target="_blank" rel="author noopener">Ignacio Arias</a></p>
     </footer>
   </div>
 
   <!-- Escena de salida: la carta viaja al Polo Norte -->
-  <div id="escena" role="dialog" aria-modal="true" aria-label="Enviando tu carta" hidden>
+  <div id="escena" role="dialog" aria-modal="true" aria-label="Enviando tu carta" data-t-aria="escenaAria" hidden>
     <canvas id="noche" class="solo-lana" aria-hidden="true"></canvas>
     <svg id="noche-caricatura" class="solo-caricatura" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <g fill="#ffe58a"><path class="titila" transform="translate(120 130) scale(1.3)" d="M0 -14L4 -4L14 0L4 4L0 14L-4 4L-14 0L-4 -4Z"/><path class="titila b" transform="translate(300 300) scale(0.8)" d="M0 -14L4 -4L14 0L4 4L0 14L-4 4L-14 0L-4 -4Z"/><path class="titila" transform="translate(420 90) scale(1)" d="M0 -14L4 -4L14 0L4 4L0 14L-4 4L-14 0L-4 -4Z"/><path class="titila b" transform="translate(560 330) scale(0.9)" d="M0 -14L4 -4L14 0L4 4L0 14L-4 4L-14 0L-4 -4Z"/><path class="titila" transform="translate(90 460) scale(1)" d="M0 -14L4 -4L14 0L4 4L0 14L-4 4L-14 0L-4 -4Z"/><path class="titila b" transform="translate(690 60) scale(0.8)" d="M0 -14L4 -4L14 0L4 4L0 14L-4 4L-14 0L-4 -4Z"/><path class="titila" transform="translate(860 300) scale(1)" d="M0 -14L4 -4L14 0L4 4L0 14L-4 4L-14 0L-4 -4Z"/><path class="titila b" transform="translate(980 120) scale(1.2)" d="M0 -14L4 -4L14 0L4 4L0 14L-4 4L-14 0L-4 -4Z"/><path class="titila" transform="translate(1010 470) scale(0.9)" d="M0 -14L4 -4L14 0L4 4L0 14L-4 4L-14 0L-4 -4Z"/><path class="titila b" transform="translate(1480 90) scale(1.1)" d="M0 -14L4 -4L14 0L4 4L0 14L-4 4L-14 0L-4 -4Z"/><path class="titila" transform="translate(1530 380) scale(1)" d="M0 -14L4 -4L14 0L4 4L0 14L-4 4L-14 0L-4 -4Z"/><path class="titila b" transform="translate(1330 500) scale(0.8)" d="M0 -14L4 -4L14 0L4 4L0 14L-4 4L-14 0L-4 -4Z"/><path class="titila" transform="translate(640 520) scale(0.7)" d="M0 -14L4 -4L14 0L4 4L0 14L-4 4L-14 0L-4 -4Z"/><path class="titila b" transform="translate(330 560) scale(1)" d="M0 -14L4 -4L14 0L4 4L0 14L-4 4L-14 0L-4 -4Z"/></g>
@@ -352,10 +362,12 @@
         <path d="M24 116Q90 128 168 108" fill="none" stroke="#ffd23f" stroke-width="7"/>
       </svg>
     </div>
-    <button type="button" id="saltar" class="boton suave">Saltar animación</button>
+    <button type="button" id="saltar" class="boton suave" data-t="saltar">Saltar animación</button>
   </div>
 
   <div id="anuncio" role="status"></div>
+  <script src="idiomas.js"></script>
+  <script src="sonidos.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

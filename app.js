@@ -7,6 +7,11 @@
 
   const raiz = document.documentElement;
   const esLana = () => raiz.dataset.estilo === 'lana';
+  const recordar = (clave, valor) => { try { localStorage.setItem(clave, valor); } catch { /* se usa igual, sin recordarlo */ } };
+  const recordado = (clave) => { try { return localStorage.getItem(clave); } catch { return null; } };
+
+  let idioma = elegirIdioma(recordado('idioma-papa-noel'), navigator.languages?.length ? navigator.languages : [navigator.language]);
+  let T = TEXTOS[idioma];
 
   /* =====================================================
      Tejido: todo dibujo es una grilla de puntos de lana
@@ -51,7 +56,14 @@
     A: ['.###.', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
     N: ['#...#', '##..#', '#.#.#', '#.#.#', '#..##', '#...#', '#...#'],
     L: ['#....', '#....', '#....', '#....', '#....', '#....', '#####'],
+    S: ['.####', '#....', '#....', '.###.', '....#', '....#', '####.'],
+    T: ['#####', '..#..', '..#..', '..#..', '..#..', '..#..', '..#..'],
+    C: ['.###.', '#...#', '#....', '#....', '#....', '#...#', '.###.'],
+    H: ['#...#', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
+    B: ['####.', '#...#', '#...#', '####.', '#...#', '#...#', '####.'],
   };
+
+  const ACENTOS = { Á: ['A', '...#.', '..#..'], È: ['E', '.#...', '..#..'], Ë: ['E', '.#.#.', '.....'] };
 
   const puntos = new Map();
   /** Un punto de lana en forma de V, con margen para que se superpongan. */
@@ -87,15 +99,18 @@
   function texto(frase) {
     const filas = Array(9).fill('');
     for (const letra of frase) {
-      const g = LETRAS[letra === 'Á' ? 'A' : letra] || Array(7).fill('..');
-      const nada = '.'.repeat(g[0].length);
-      const acento = letra === 'Á' ? ['...#.', '..#..'] : [nada, nada];
+      const [base, ...acento] = ACENTOS[letra] || [letra];
+      const g = LETRAS[base] || Array(7).fill('..');
+      if (!acento.length) acento.push(...Array(2).fill('.'.repeat(g[0].length)));
       [...acento, ...g].forEach((f, i) => { filas[i] += f + '.'; });
     }
     return filas.map((f) => f.slice(0, -1));
   }
 
   const mod = (a, b) => ((a % b) + b) % b;
+
+  const lineasDelSaludo = (dosLineas) =>
+    (dosLineas ? T.saludo : [T.saludo.join(' ')]).map((l) => texto(l.toUpperCase()));
 
   /** Cada fila es una función: columna (0 = centro) -> color. */
   function filasDelTejido(dosLineas) {
@@ -104,8 +119,7 @@
     lisa('R');
     ESTRELLA.forEach((f) => filas.push((c) => f[mod(c + 2, 6)]));
     lisa('R');
-    (dosLineas ? ['QUERIDO', 'PAPÁ NOEL'] : ['QUERIDO PAPÁ NOEL']).forEach((l) => {
-      const g = texto(l);
+    lineasDelSaludo(dosLineas).forEach((g) => {
       const mitad = Math.floor(g[0].length / 2);
       g.forEach((f) => filas.push((c) => (f[c + mitad] === '#' ? 'W' : 'R')));
       lisa('R');
@@ -131,7 +145,7 @@
     const w = document.documentElement.clientWidth;
     const dosLineas = w < 900;
     const s = dosLineas
-      ? Math.max(5, Math.min(11, Math.floor(w / 58)))
+      ? Math.max(4, Math.min(11, Math.floor(w / Math.max(58, ...lineasDelSaludo(true).map((g) => g[0].length + 3)))))
       : Math.min(13, Math.floor(w / 106));
     const S = Math.round(s * dpr);
     const paso = s * dpr;
@@ -305,8 +319,8 @@
       const li = crear('li');
       const quitar = crear('button', '', '×');
       quitar.type = 'button';
-      quitar.setAttribute('aria-label', `Quitar ${r}`);
-      quitar.onclick = () => { regalos.splice(i, 1); error('regalo', ''); pintarRegalos(); $('regalo').focus(); };
+      quitar.setAttribute('aria-label', T.quitar(r));
+      quitar.onclick = () => { Sonido.tocar('quitar'); regalos.splice(i, 1); error('regalo', ''); pintarRegalos(); $('regalo').focus(); };
       li.append(crear('span', '', r), quitar);
       return li;
     }));
@@ -316,10 +330,11 @@
     const valor = $('regalo').value.trim();
     if (!valor) return true;
     if (regalos.length >= MAX_REGALOS) {
-      error('regalo', `Podés pedir hasta ${MAX_REGALOS} regalos. Quitá uno para agregar otro.`);
+      error('regalo', T.errorRegalos(MAX_REGALOS));
       return false;
     }
     regalos.push(valor);
+    Sonido.tocar('pop');
     $('regalo').value = '';
     error('regalo', '');
     error('mensaje', '');
@@ -339,11 +354,11 @@
 
   function validar(c) {
     const edad = Number(c.edad);
-    error('nombre', c.nombre ? '' : 'Escribí tu nombre para que Papá Noel sepa quién sos.');
-    error('edad', Number.isInteger(edad) && edad >= 1 && edad <= 120 ? '' : 'Escribí tu edad en números, entre 1 y 120.');
-    error('mensaje', c.mensaje || c.regalos.length ? '' : 'Contale algo a Papá Noel o agregá al menos un regalo.');
+    error('nombre', c.nombre ? '' : T.errorNombre);
+    error('edad', Number.isInteger(edad) && edad >= 1 && edad <= 120 ? '' : T.errorEdad);
+    error('mensaje', c.mensaje || c.regalos.length ? '' : T.errorMensaje);
     const malo = form.querySelector('[aria-invalid=true]');
-    malo?.focus();
+    if (malo) { malo.focus(); Sonido.tocar('error'); }
     return !malo;
   }
 
@@ -361,7 +376,7 @@
     // Primero se guarda; la animación viene después.
     const nuevas = anterior ? cartas.map((c) => (c === anterior ? carta : c)) : [carta, ...cartas];
     if (!guardarCartas(nuevas)) {
-      $('error-general').textContent = 'No se pudo guardar la carta en este navegador. Revisá que no estés en modo privado y probá de nuevo.';
+      $('error-general').textContent = T.errorGuardar;
       return;
     }
     ocupado = true;
@@ -373,13 +388,14 @@
         irACartas('instant');
       });
     } finally { ocupado = false; }
-    anunciar(anterior ? 'Cambios guardados' : 'Carta enviada');
+    Sonido.tocar('colgar');
+    anunciar(anterior ? T.cambiosGuardados : T.cartaEnviada);
   };
 
   function modoEdicion(activo) {
     $('aviso-edicion').hidden = !activo;
     $('cancelar').hidden = !activo;
-    $('enviar').textContent = activo ? 'Guardar cambios' : 'Enviar carta';
+    $('enviar').textContent = activo ? T.guardar : T.enviar;
   }
   function editar(id) {
     const carta = cartas.find((c) => c.id === id);
@@ -389,6 +405,7 @@
     llenarFormulario(carta);
     modoEdicion(true);
     marcarEditando();
+    Sonido.tocar('abrir');
     scrollTo({ top: Math.max(0, form.getBoundingClientRect().top + scrollY - 24), behavior: 'instant' });
     if (!sinMovimiento.matches) {
       form.animate([
@@ -422,7 +439,7 @@
   }
 
   /* ---------- Cartas colgadas ---------- */
-  const fecha = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'long', year: 'numeric' });
+  const fecha = (d) => new Intl.DateTimeFormat(idioma, { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
   function crear(etiqueta, clase, contenido) {
     const el = document.createElement(etiqueta);
     if (clase) el.className = clase;
@@ -455,9 +472,9 @@
     const cabeza = crear('header');
     const quien = crear('div');
     const cuando = new Date(carta.editada || carta.creada);
-    quien.append(crear('h3', '', `${carta.nombre}, ${carta.edad} años`));
+    quien.append(crear('h3', '', T.quien(carta.nombre, Number(carta.edad))));
     if (!isNaN(cuando)) {
-      quien.append(crear('time', '', (carta.editada ? 'Editada el ' : 'Enviada el ') + fecha.format(cuando)));
+      quien.append(crear('time', '', carta.editada ? T.editadaEl(fecha(cuando)) : T.enviadaEl(fecha(cuando))));
     }
     const estampilla = crear('canvas', 'estampilla');
     estampilla.width = 11 * 12;
@@ -486,13 +503,13 @@
 
     const pie = crear('footer');
     const normal = () => pie.replaceChildren(
-      boton('Editar', 'suave', () => editar(carta.id), `Editar la carta de ${carta.nombre}`),
-      boton('Eliminar', 'suave', confirmar, `Eliminar la carta de ${carta.nombre}`));
+      boton(T.editar, 'suave', () => editar(carta.id), T.editarAria(carta.nombre)),
+      boton(T.eliminar, 'suave', confirmar, T.eliminarAria(carta.nombre)));
     const confirmar = () => {
-      const no = boton('No, dejarla', 'suave', () => { normal(); pie.lastElementChild.focus(); });
+      const no = boton(T.no, 'suave', () => { normal(); pie.lastElementChild.focus(); });
       pie.replaceChildren(
-        crear('p', '', '¿Eliminar esta carta para siempre?'),
-        boton('Sí, eliminar', 'peligro', () => eliminar(carta.id, li)), no);
+        crear('p', '', T.confirmar),
+        boton(T.si, 'peligro', () => eliminar(carta.id, li)), no);
       no.focus();
     };
     normal();
@@ -526,11 +543,12 @@
   async function eliminar(id, li) {
     if (ocupado) return;
     if (!guardarCartas(cartas.filter((c) => c.id !== id))) {
-      anunciar('No se pudo eliminar la carta. Probá de nuevo.');
+      anunciar(T.errorEliminar);
       return;
     }
     if (editandoId === id) salirDeEdicion();
     li.inert = true;
+    Sonido.tocar('caer');
     if (!sinMovimiento.matches) {
       // Se suelta del broche y cae.
       li.style.zIndex = 5;
@@ -542,7 +560,7 @@
     }
     pintarCartas();
     $('titulo-guardadas').focus({ preventScroll: true });
-    anunciar('Carta eliminada');
+    anunciar(T.cartaEliminada);
   }
 
   // El tope evita que se trabe si la pestaña queda en segundo plano.
@@ -569,7 +587,7 @@
     // Para movimientos en paralelo que nadie espera.
     const aLaVez = (...args) => { mover(...args).catch(() => {}); };
 
-    $('mensaje-escena').textContent = esEdicion ? 'Guardando los cambios en el sobre…' : 'Guardando tu carta en el sobre…';
+    $('mensaje-escena').textContent = esEdicion ? T.escena1Edicion : T.escena1;
     escena.hidden = false;
     dibujarNoche();
     const t = dibujarTrineo();
@@ -577,6 +595,7 @@
     $('saltar').focus({ preventScroll: true });
     $('pagina').inert = true;
 
+    Sonido.enEscena(true);
     const secuencia = async () => {
       const w = innerWidth, h = innerHeight;
       const pos = (x, y, giro = 0) => `translate(${x}px, ${y}px) rotate(${giro}deg)`;
@@ -592,16 +611,20 @@
       await mover(mini, [
         { transform: 'translateY(-60vh) scale(1.5)' }, { transform: 'translateY(-130px) scale(1)' },
       ], 800);
+      Sonido.tocar('sobre');
       await mover(mini, [{ transform: 'translateY(-130px)' }, { transform: 'translateY(0)' }], 500, 'ease-in-out');
+      Sonido.tocar('solapa');
       await mover(solapa, [
         { transform: 'rotateX(180deg)', zIndex: 2 }, { transform: 'rotateX(0deg)', zIndex: 2 },
       ], 420, 'ease-in-out');
       await mover(sello, [
         { transform: 'scale(3) rotate(-30deg)', opacity: 0 }, { transform: 'scale(1) rotate(0deg)', opacity: 1 },
       ], 320, 'cubic-bezier(.6,0,.9,.6)');
+      Sonido.tocar('sello');
       aLaVez(sobre, [{ transform: 'scale(1)' }, { transform: 'scale(.94)' }, { transform: 'scale(1)' }], 220);
 
-      $('mensaje-escena').textContent = '¡Papá Noel pasa a buscarla!';
+      $('mensaje-escena').textContent = T.escena2;
+      Sonido.tocar('cascabeles', 1.7);
       await mover(trineo, [{ transform: fuera }, { transform: pos(px, py) }], 1100);
 
       // El sobre salta a la parte de atrás del trineo.
@@ -609,13 +632,16 @@
       const dy = py + 6 * t.s - (sobre.offsetTop + sobre.offsetHeight / 2);
       const k = (8 * t.s) / sobre.offsetWidth;
       const enTrineo = (x, y) => `${pos(dx + x, dy + y, -8)} scale(${k})`;
+      Sonido.tocar('salto');
       await mover(sobre, [
         { transform: `${pos(0, 0)} scale(1)` },
         { transform: `${pos(dx / 2, -90, -14)} scale(${(1 + k) / 2})`, offset: 0.45 },
         { transform: enTrineo(0, 0) },
       ], 700, 'ease-in-out');
 
-      $('mensaje-escena').textContent = '¡Tu carta va camino al Polo Norte!';
+      $('mensaje-escena').textContent = T.escena3;
+      Sonido.tocar('cascabeles', 1.7);
+      Sonido.tocar('vuelo');
       const curva = 'cubic-bezier(.6,-.12,.75,.6)';
       aLaVez(sobre, [{ transform: enTrineo(0, 0) }, { transform: enTrineo(w, -h) }], 1700, curva);
       await mover(trineo, [{ transform: pos(px, py) }, { transform: pos(px + w, py - h) }], 1700, curva);
@@ -631,6 +657,7 @@
       secuencia().catch(() => {}).then(fin);
     });
     cortado = true;
+    Sonido.enEscena(false);
     $('pagina').inert = false;
     alTerminar();
     const cierre = escena.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, easing: 'ease-out', fill: 'forwards' });
@@ -644,10 +671,10 @@
   /* =====================================================
      Papá Noel de caricatura
      ===================================================== */
-  const CARAS = {
-    'Muy bien': ['feliz', '¡Así me gusta!'],
-    'Más o menos': ['duda', 'Mmm… ¿seguro?'],
-    'Hice travesuras': ['susto', '¡¿Travesuras?!'],
+  const CARAS = { // valor guardado: [cara, texto que dice]
+    'Muy bien': ['feliz', 'diceBien'],
+    'Más o menos': ['duda', 'diceDuda'],
+    'Hice travesuras': ['susto', 'diceSusto'],
   };
   function ponerCara() {
     $('papa-svg').dataset.cara = (CARAS[form.conducta.value] || CARAS['Muy bien'])[0];
@@ -662,10 +689,12 @@
   form.addEventListener('change', (e) => {
     if (e.target.name !== 'conducta') return;
     ponerCara();
-    decir(CARAS[e.target.value][1]);
+    decir(T[CARAS[e.target.value][1]]);
+    Sonido.tocar({ feliz: 'bien' }[$('papa-svg').dataset.cara] || $('papa-svg').dataset.cara);
   });
   $('papa').onclick = () => {
-    decir('¡Jo, jo, jo!');
+    decir(T.risa);
+    Sonido.tocar('jojojo');
     $('papa').classList.remove('rie');
     void $('papa').offsetWidth; // reinicia la risa si ya se estaba riendo
     $('papa').classList.add('rie');
@@ -684,22 +713,27 @@
     const r = e.target.getBoundingClientRect();
     mirar(r.left + Math.min(r.width, 20 + (e.target.value.length % 40) * 12), r.top);
   });
-  $('titulo').addEventListener('pointerover', (e) => { if (e.target.tagName === 'I') e.target.classList.add('salta'); });
+  $('titulo').addEventListener('pointerover', (e) => { 
+    if (e.target.tagName !== 'I' || e.target.classList.contains('salta')) return;
+    e.target.classList.add('salta');
+    Sonido.tocar('letra', Number(e.target.style.getPropertyValue('--n'))); // el título es un xilofón
+  });
   $('titulo').addEventListener('animationend', (e) => { if (e.animationName === 'saltar') e.target.classList.remove('salta'); });
 
   /* ---------- Cambio de estilo ---------- */
   function aplicarEstilo(estilo, animar) {
     raiz.dataset.estilo = estilo;
-    document.querySelectorAll('[data-elegir]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.elegir === estilo)));
+    $('cambio-estilo').setAttribute('aria-checked', String(esLana()));
     document.querySelector('meta[name=theme-color]').content = esLana() ? '#b3122a' : '#3fb4f0';
     if (esLana()) dibujarTejido(animar);
     pintarCartas();
   }
-  $('estilos').onclick = (e) => {
-    const b = e.target.closest('[data-elegir]');
-    if (!b || ocupado || b.dataset.elegir === raiz.dataset.estilo) return;
-    const estilo = b.dataset.elegir;
-    try { localStorage.setItem('estilo-papa-noel', estilo); } catch { /* se usa igual, sin recordarlo */ }
+  $('cambio-estilo').onclick = () => {
+    if (ocupado) return;
+    const b = document.querySelector('.riel');
+    const estilo = esLana() ? 'caricatura' : 'lana';
+    Sonido.tocar('interruptor');
+    recordar('estilo-papa-noel', estilo);
     if (!document.startViewTransition || sinMovimiento.matches) { aplicarEstilo(estilo, false); return; }
     // El estilo nuevo se abre en círculo desde el botón, como en los dibujitos.
     const r = b.getBoundingClientRect();
@@ -708,7 +742,57 @@
     document.startViewTransition(() => aplicarEstilo(estilo, false));
   };
 
+  /* ---------- Idioma ---------- */
+  function traducir() {
+    raiz.lang = idioma;
+    document.title = T.tituloPagina;
+    document.querySelector('meta[name=description]').content = T.descripcion;
+    document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = T[el.dataset.t]; });
+    document.querySelectorAll('[data-t-ph]').forEach((el) => { el.placeholder = T[el.dataset.tPh]; });
+    document.querySelectorAll('[data-t-aria]').forEach((el) => el.setAttribute('aria-label', T[el.dataset.tAria]));
+    $('idioma').value = idioma;
+    $('saludo').textContent = T.saludo.join(' ');
+    // Título de caricatura: una <i> por letra, para que caigan de a una.
+    let n = 0;
+    $('titulo').replaceChildren(...T.saludo.join(' ').split(' ').flatMap((palabra) => {
+      const b = crear('b');
+      b.append(...[...palabra].map((letra) => {
+        const i = crear('i', '', letra);
+        i.style.setProperty('--n', n++);
+        return i;
+      }));
+      return [b, ' '];
+    }));
+  }
+  $('idioma').onchange = () => {
+    idioma = $('idioma').value;
+    T = TEXTOS[idioma];
+    recordar('idioma-papa-noel', idioma);
+    traducir();
+    modoEdicion(Boolean(editandoId));
+    pintarRegalos();
+    ['nombre', 'edad', 'mensaje', 'regalo'].forEach((k) => error(k, ''));
+    $('error-general').textContent = '';
+    $('globo').classList.remove('visible');
+    aplicarEstilo(raiz.dataset.estilo, false);
+  };
+
+  /* ---------- Sonido ---------- */
+  function ponerSonido(prendido) {
+    Sonido.activar(prendido);
+    $('sonido').setAttribute('aria-pressed', String(prendido));
+    $('sonido').textContent = prendido ? '🔊' : '🔇';
+  }
+  $('sonido').onclick = () => {
+    const prendido = $('sonido').getAttribute('aria-pressed') !== 'true';
+    recordar('sonido-papa-noel', prendido ? 'si' : 'no');
+    ponerSonido(prendido);
+  };
+
   /* ---------- Arranque ---------- */
+  ponerSonido(recordado('sonido-papa-noel') !== 'no');
+  traducir();
+  modoEdicion(false);
   aplicarEstilo(raiz.dataset.estilo, !sinMovimiento.matches);
   ponerCara();
   nevar();
